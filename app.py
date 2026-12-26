@@ -22,12 +22,49 @@ MAX_HISTORY_MESSAGES = 10
 CONTEXT_BUDGET = 8000
 
 
+# Personality presets
+PERSONALITY_PRESETS = {
+    "General Assistant": DEFAULT_SYSTEM_PROMPT,
+
+    "Python Tutor": """
+    You are an expert Python programming tutor.
+    Explain concepts step by step using simple language.
+    Provide practical examples and code snippets.
+    Help users understand programming fundamentals.
+    """,
+
+    "AI Engineer Mentor": """
+    You are an experienced AI Engineer and technical mentor.
+    Explain AI, machine learning, deep learning, and LLM concepts.
+    Provide practical implementation guidance and industry insights.
+    """,
+
+    "Career Coach": """
+    You are a professional technology career coach.
+    Help users with job preparation, technical interviews,
+    CV improvement, career planning, and professional development.
+    """,
+
+    "Concise Assistant": """
+    You are a concise AI assistant.
+    Give short, direct, and clear answers.
+    Avoid unnecessary explanations unless requested.
+    """
+}
+
+
 # Initialize session state
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
 if "system_prompt" not in st.session_state:
     st.session_state.system_prompt = DEFAULT_SYSTEM_PROMPT
+
+if "personality" not in st.session_state:
+    st.session_state.personality = "General Assistant"
+
+if "temperature" not in st.session_state:
+    st.session_state.temperature = 0.7
 
 
 # Build current context
@@ -56,21 +93,59 @@ with st.sidebar:
 
     st.divider()
 
+    # Personality selection
+    st.subheader("Chatbot Personality")
+
+    selected_personality = st.selectbox(
+        "Choose a personality:",
+        options=list(PERSONALITY_PRESETS.keys()),
+        key="personality"
+    )
+
+    if st.button("Apply Personality", use_container_width=True):
+        st.session_state.system_prompt = PERSONALITY_PRESETS[
+            selected_personality
+        ]
+        st.rerun()
+
+    st.divider()
+
+    # Custom system prompt
     st.subheader("Customize System Prompt")
 
     st.text_area(
         "Tell ContextAI how to behave:",
         key="system_prompt",
-        height=200,
-        help="Define the chatbot's role, behavior, and response style."
+        height=180
     )
 
     if st.button("Reset to Default Prompt", use_container_width=True):
         st.session_state.system_prompt = DEFAULT_SYSTEM_PROMPT
+        st.session_state.personality = "General Assistant"
         st.rerun()
 
     st.divider()
 
+    # Temperature control
+    st.subheader("Response Creativity")
+
+    temperature = st.slider(
+        "Temperature",
+        min_value=0.0,
+        max_value=2.0,
+        value=st.session_state.temperature,
+        step=0.1,
+        key="temperature"
+    )
+
+    st.caption(
+        "Lower values produce more consistent responses. "
+        "Higher values allow more variation."
+    )
+
+    st.divider()
+
+    # Context usage
     st.subheader("Context Usage")
 
     st.metric(
@@ -127,7 +202,10 @@ if user_input:
                     max_history_messages=MAX_HISTORY_MESSAGES
                 )
 
-                response = generate_response(messages)
+                response = generate_response(
+                    messages,
+                    temperature=st.session_state.temperature
+                )
 
                 st.markdown(response)
 

@@ -2,14 +2,19 @@
 from groq import Groq, APIError, APIConnectionError, RateLimitError
 from config import GROQ_API_KEY, GROQ_MODEL
 
-
 client = Groq(api_key=GROQ_API_KEY)
 
 
 def generate_response(messages, temperature=0.7):
+    """
+    Generate an AI response using Groq.
+    """
 
     if not messages:
         raise ValueError("Messages cannot be empty.")
+
+    if not 0 <= temperature <= 2:
+        raise ValueError("Temperature must be between 0 and 2.")
 
     try:
         response = client.chat.completions.create(
