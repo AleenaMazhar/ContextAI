@@ -21,14 +21,19 @@ st.caption("Your AI-powered conversational assistant")
 MAX_HISTORY_MESSAGES = 10
 CONTEXT_BUDGET = 8000
 
+
+# Initialize session state
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+if "system_prompt" not in st.session_state:
+    st.session_state.system_prompt = DEFAULT_SYSTEM_PROMPT
 
-# Build current context for usage estimation
+
+# Build current context
 current_context = build_messages(
     conversation_history=st.session_state.messages,
-    system_prompt=DEFAULT_SYSTEM_PROMPT,
+    system_prompt=st.session_state.system_prompt,
     max_history_messages=MAX_HISTORY_MESSAGES
 )
 
@@ -38,6 +43,7 @@ usage_percentage = min(estimated_tokens / CONTEXT_BUDGET, 1.0)
 
 # Sidebar
 with st.sidebar:
+
     st.title("ContextAI")
     st.write("An LLM-powered chatbot using Groq.")
 
@@ -47,6 +53,21 @@ with st.sidebar:
 
     st.write(f"Maximum history messages: {MAX_HISTORY_MESSAGES}")
     st.write(f"Messages in conversation: {len(st.session_state.messages)}")
+
+    st.divider()
+
+    st.subheader("Customize System Prompt")
+
+    st.text_area(
+        "Tell ContextAI how to behave:",
+        key="system_prompt",
+        height=200,
+        help="Define the chatbot's role, behavior, and response style."
+    )
+
+    if st.button("Reset to Default Prompt", use_container_width=True):
+        st.session_state.system_prompt = DEFAULT_SYSTEM_PROMPT
+        st.rerun()
 
     st.divider()
 
@@ -75,6 +96,7 @@ with st.sidebar:
 
 # Display conversation history
 for message in st.session_state.messages:
+
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
@@ -98,9 +120,10 @@ if user_input:
         with st.spinner("Thinking..."):
 
             try:
+
                 messages = build_messages(
                     conversation_history=st.session_state.messages,
-                    system_prompt=DEFAULT_SYSTEM_PROMPT,
+                    system_prompt=st.session_state.system_prompt,
                     max_history_messages=MAX_HISTORY_MESSAGES
                 )
 
