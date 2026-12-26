@@ -7,6 +7,7 @@ from services.conversation_service import (
     DEFAULT_SYSTEM_PROMPT
 )
 from services.token_service import estimate_messages_tokens
+from services.export_utils import export_as_txt, export_as_json
 
 
 st.set_page_config(
@@ -161,6 +162,36 @@ with st.sidebar:
     )
 
     st.caption("Token counts are approximate.")
+
+
+    st.divider()
+
+    # Conversation export
+    st.subheader("Export Conversation")
+
+    if st.session_state.messages:
+
+        txt_data = export_as_txt(st.session_state.messages)
+        json_data = export_as_json(st.session_state.messages)
+
+        st.download_button(
+            label="📄 Download as TXT",
+            data=txt_data,
+            file_name="contextai_conversation.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+
+        st.download_button(
+            label="📦 Download as JSON",
+            data=json_data,
+            file_name="contextai_conversation.json",
+            mime="application/json",
+            use_container_width=True
+        )
+
+    else:
+        st.caption("Start a conversation to enable exports.")
 
     st.divider()
 
