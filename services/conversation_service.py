@@ -25,8 +25,12 @@ def build_messages(
     if max_history_messages < 0:
         raise ValueError("Maximum history messages cannot be negative.")
 
+
     valid_history = [
-        message
+        {
+            "role": message["role"],
+            "content": message["content"]
+        }
         for message in conversation_history
         if message.get("role") in ("user", "assistant")
         and isinstance(message.get("content"), str)
