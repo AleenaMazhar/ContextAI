@@ -373,4 +373,3 @@ if user_input:
                 st.error(
                     f"Unable to generate a response. {e}"
                 )
-                
